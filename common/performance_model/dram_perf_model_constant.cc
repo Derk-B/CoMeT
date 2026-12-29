@@ -74,6 +74,8 @@ static SubsecondTime nsToSubsecondTime(double ns)
    area. The horizontal delay per bank pitch is CACTI's worst-case wire delay divided by the number of bank
    pitches from the die centre to the farthest bank, so a core in a corner accessing the opposite corner is
    slower than CACTI's worst case, and a core accessing the bank below it is faster.
+   With several core layers (cores_in_z > 1), core layer 0 sits directly on the memory and every higher core
+   layer crosses one more die, at the same per-die TSV delay as the DRAM dies.
 */
 void DramPerfModelConstant::initLocationLatency(core_id_t core_id)
 {
@@ -147,10 +149,12 @@ void DramPerfModelConstant::initLocationLatency(core_id_t core_id)
 
    UInt32 cores_in_x = Sim()->getCfg()->getInt("memory/cores_in_x");
    UInt32 cores_in_y = Sim()->getCfg()->getInt("memory/cores_in_y");
+   UInt32 cores_in_z = Sim()->getCfg()->getInt("memory/cores_in_z");
+   UInt32 cores_per_layer = cores_in_x * cores_in_y;
    UInt32 num_cores = Config::getSingleton()->getApplicationCores();
-   LOG_ASSERT_ERROR(Sim()->getCfg()->getInt("memory/cores_in_z") == 1 && cores_in_x * cores_in_y == num_cores,
-                    "core_to_bank needs one core layer with cores_in_x * cores_in_y (%u) == number of cores (%u)",
-                    cores_in_x * cores_in_y, num_cores);
+   LOG_ASSERT_ERROR(cores_per_layer * cores_in_z == num_cores,
+                    "core_to_bank needs cores_in_x * cores_in_y * cores_in_z (%u) == number of cores (%u)",
+                    cores_per_layer * cores_in_z, num_cores);
 
    // Horizontal wire delay per bank pitch: CACTI's worst case covers (n - 1) / 2 pitches from the die centre.
    double per_pitch_x = (banks_in_x > 1) ? stripe_worst / ((banks_in_x - 1) / 2.0) : 0;
@@ -161,9 +165,12 @@ void DramPerfModelConstant::initLocationLatency(core_id_t core_id)
    m_location_adjust_fs.resize(num_cores * num_banks);
    for (UInt32 core = 0; core < num_cores; ++core)
    {
-      // Same core numbering as the thermal floorplan: core = x * cores_in_y + y. Core centre in bank pitches.
-      double core_x = ((core / cores_in_y) + 0.5) * banks_in_x / cores_in_x - 0.5;
-      double core_y = ((core % cores_in_y) + 0.5) * banks_in_y / cores_in_y - 0.5;
+      // Same core numbering as the thermal floorplan: core = z * cores_in_x * cores_in_y + x * cores_in_y + y.
+      // Core layer 0 is directly on top of the memory. Core centre in bank pitches.
+      UInt32 core_layer = core / cores_per_layer;
+      UInt32 core_in_layer = core % cores_per_layer;
+      double core_x = ((core_in_layer / cores_in_y) + 0.5) * banks_in_x / cores_in_x - 0.5;
+      double core_y = ((core_in_layer % cores_in_y) + 0.5) * banks_in_y / cores_in_y - 0.5;
 
       for (UInt32 bank = 0; bank < num_banks; ++bank)
       {
@@ -171,7 +178,7 @@ void DramPerfModelConstant::initLocationLatency(core_id_t core_id)
          UInt32 x = (bank % banks_per_layer) / banks_in_y;
          UInt32 y = bank % banks_in_y;
 
-         double vertical = tsv_worst * double(banks_in_z - layer) / banks_in_z;
+         double vertical = tsv_worst * double(banks_in_z - layer + core_layer) / banks_in_z;
          double horizontal = per_pitch_x * fabs(x - core_x) + per_pitch_y * fabs(y - core_y);
          double adjust_ns = vertical + horizontal - cacti_worst;
 

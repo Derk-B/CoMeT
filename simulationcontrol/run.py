@@ -43,12 +43,12 @@ def case_study():
 
 def test_dyn_latency():
     for benchmark in (
-        # "parsec-blackscholes",
+        "parsec-blackscholes",
         #  'parsec-canneal',
-        'parsec-streamcluster',
+        # 'parsec-streamcluster',
         # "parsec_swaptions",
     ):
-        for parallelism in (4, ):
+        for parallelism in (8, ):
             for freq in (3,):
                 # for mode in ('locLatNone', 'locLatTSV', 'locLatTSVAndHorizontal'):
                 mode = "locLatTSV"
@@ -62,14 +62,14 @@ def test_llama_dyn_latency():
     for freq in (3,):
         # for mode in ('locLatNone', 'locLatTSV', 'locLatTSVAndHorizontal', 'locLatCoreToBank'):
         for mode in ['locLatCoreToBank']:
-            runlib.run(['open', '{:.1f}GHz'.format(freq), 'constFreq', mode], runlib.get_instance('local-llama', 4, input_set='medium'))
+            runlib.run(['open', '{:.1f}GHz'.format(freq), 'constFreq', mode], runlib.get_instance('local-llama', 8, input_set='medium'))
 
 
 def main():
     # example2()
     # case_study()
-    test_dyn_latency()
-    # test_llama_dyn_latency()
+    # test_dyn_latency()
+    test_llama_dyn_latency()
 
 if __name__ == '__main__':
     main()

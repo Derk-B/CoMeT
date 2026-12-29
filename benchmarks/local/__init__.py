@@ -39,9 +39,9 @@ class Program:
     elif program == 'llama':
       if inputsize not in LLAMA_INPUTS:
         raise ValueError("Invalid input size %s for llama (valid: %s)" % (inputsize, ', '.join(sorted(LLAMA_INPUTS))))
-      # llama-simple always uses llama.cpp's default of 4 threads, so nthreads is not passed on.
+      # -t is not part of upstream llama-simple: examples/simple/simple.cpp was extended with it
       prompt, n_predict = LLAMA_INPUTS[inputsize]
-      return '%s -m %s -n %d %s' % (LLAMA_BIN, LLAMA_MODEL, n_predict, pipes.quote(prompt))
+      return '%s -m %s -n %d -t %d %s' % (LLAMA_BIN, LLAMA_MODEL, n_predict, nthreads, pipes.quote(prompt))
 
     else:
       raise ValueError("Unknown program %s" % program)

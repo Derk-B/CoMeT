@@ -866,7 +866,7 @@ int SchedulerOpen::coreRequirementTranslation (String compositionString) {
 		}
 	} else if (suite == "local") {
 		if (benchmark == "llama") {
-			int t[] = {0, 0, 0, 4};  // zeros are placeholders, llama-simple always runs 4 threads
+			int t[] = {0, 0, 0, 4, 0, 0, 0, 8};  // zeros are placeholders, llama-simple runs with -t <parallelism>
 			requirements.insert(requirements.end(), std::begin(t), std::end(t));
 		}
 	} else {

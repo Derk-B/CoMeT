@@ -193,7 +193,7 @@ def get_instance(benchmark, parallelism, input_set='small'):
         'splash2-raytrace': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
         'splash2-water.nsq': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
         'splash2-water.sp': [1, 2, 0, 4, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 16],  # other parallelism values run but are suboptimal -> don't allow in the first place
-        'local-llama': [0, 0, 0, 4],  # llama-simple always runs 4 threads
+        'local-llama': [0, 0, 0, 4, 0, 0, 0, 8],  # llama-simple runs with -t <parallelism>
     }
     
     ps = threads[benchmark]
